@@ -878,6 +878,23 @@
         </div>
     </div>
 
+    <!-- WhatsApp destination chooser -->
+    <div id="whatsapp-chooser" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+        <button type="button" onclick="closeWhatsAppChooser()" class="absolute inset-0 bg-black/60" aria-label="Close WhatsApp number chooser"></button>
+        <div class="relative z-10 bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-lg font-extrabold text-stone-900">Choose WhatsApp Number</h3>
+                <button type="button" onclick="closeWhatsAppChooser()" class="p-2 rounded-lg text-stone-500 hover:bg-stone-100" aria-label="Close">✕</button>
+            </div>
+            <p class="text-sm text-stone-500 mb-5">Which UCCHIEL number would you like to send this order to?</p>
+            <div class="space-y-3">
+                <button type="button" onclick="sendPendingWhatsApp(0)" class="w-full bg-palm-green hover:bg-green-900 text-white font-bold py-3.5 px-4 rounded-xl">First number · +234 803 749 9276</button>
+                <button type="button" onclick="sendPendingWhatsApp(1)" class="w-full bg-palm-green hover:bg-green-900 text-white font-bold py-3.5 px-4 rounded-xl">Second number · +234 816 710 2566</button>
+            </div>
+            <p class="text-xs text-stone-400 mt-4">WhatsApp will open with your order message ready to send.</p>
+        </div>
+    </div>
+
     <!-- Custom Toast Notification Box (No alert() used) -->
     <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-stone-900 text-white px-5 py-3.5 rounded-2xl shadow-xl border border-stone-700 flex items-center gap-3 max-w-sm">
@@ -1032,14 +1049,38 @@
             return ["Hello UCCHIEL GENERAL MERCHANDISE,","","I would like to place an order for:"].concat(lines).concat(["","Total items/containers: " + total,"","Please confirm availability, price and delivery details.","","Thank you."]).join("\n");
         }
 
-        function openWhatsApp(message, phone) {
+        let pendingWhatsAppMessage = "";
+
+        function openWhatsApp(message) {
             if (!message) return;
-            window.open("https://wa.me/" + (phone || PRIMARY_WHATSAPP) + "?text=" + encodeURIComponent(message), "_blank", "noopener");
+            pendingWhatsAppMessage = message;
+            const chooser = document.getElementById("whatsapp-chooser");
+            chooser.classList.remove("hidden");
+            chooser.classList.add("flex");
+        }
+
+        function closeWhatsAppChooser() {
+            const chooser = document.getElementById("whatsapp-chooser");
+            chooser.classList.add("hidden");
+            chooser.classList.remove("flex");
+        }
+
+        function sendPendingWhatsApp(numberIndex) {
+            if (!pendingWhatsAppMessage || !WHATSAPP_NUMBERS[numberIndex]) return;
+            const phone = WHATSAPP_NUMBERS[numberIndex];
+            const message = pendingWhatsAppMessage;
+            closeWhatsAppChooser();
+            pendingWhatsAppMessage = "";
+            const whatsappUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+            // Navigate in the current tab so Android can hand the link to the installed WhatsApp app.
+            window.location.href = whatsappUrl;
         }
 
         function openEmail(message, subject) {
             if (!message) return;
-            window.location.href = "mailto:" + ORDER_EMAIL + "?subject=" + encodeURIComponent(subject || "Palm Oil Order - UCCHIEL GENERAL MERCHANDISE") + "&body=" + encodeURIComponent(message);
+            const emailUrl = "mailto:" + ORDER_EMAIL + "?subject=" + encodeURIComponent(subject || "Palm Oil Order - UCCHIEL GENERAL MERCHANDISE") + "&body=" + encodeURIComponent(message);
+            // mailto opens the customer's configured email app with the order already filled in.
+            window.location.href = emailUrl;
         }
 
         function checkoutWhatsApp() { const message = buildCartMessage(); if (message) openWhatsApp(message); }
