@@ -141,7 +141,7 @@
                             <span>Explore Gallons &amp; Order</span>
                             <i data-lucide="arrow-right" class="w-5 h-5"></i>
                         </a>
-                        <a href="tel:+2348037499276" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-stone-50 text-stone-800 border-2 border-stone-200 font-bold px-7 py-3.5 rounded-2xl transition-all">
+                        <a href="tel:+2348037499726" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-stone-50 text-stone-800 border-2 border-stone-200 font-bold px-7 py-3.5 rounded-2xl transition-all">
                             <i data-lucide="phone-call" class="w-5 h-5 text-palm-green"></i>
                             <span>+234 803 749 9276</span>
                         </a>
@@ -263,7 +263,7 @@
                                             <span class="w-5 h-5 rounded-full bg-amber-300 text-red-900 flex items-center justify-center shrink-0">
                                                 <i data-lucide="phone" class="w-3 h-3"></i>
                                             </span>
-                                            <span class="font-extrabold">08037499726, 08167102566</span>
+                                            <span class="font-extrabold">0803 749 9726</span>
                                         </div>
                                         <div class="pt-1 text-center">
                                             <span class="inline-block bg-amber-300 text-red-950 font-black px-4 py-1 rounded-full text-xs shadow-xs">
@@ -720,7 +720,7 @@
                             <div class="bg-red-700 text-white rounded-xl p-3 text-left text-xs space-y-1">
                                 <p class="font-bold">NO 2 EZEKIAH STREET, AROMA, AWKA, ANAMBRA STATE, NIGERIA.</p>
                                 <p class="text-amber-200">chukwulofavour@gmail.com</p>
-                                <p class="font-extrabold text-amber-300">08037499726, 08167102566</p>
+                                <p class="font-extrabold text-amber-300">0803 749 9726</p>
                             </div>
                         </div>
                     </div>
@@ -824,7 +824,7 @@
                         </li>
                         <li class="flex items-center gap-2.5">
                             <i data-lucide="phone" class="w-4 h-4 text-amber-400 shrink-0"></i>
-                            <span>08037499726, 08167102566</span>
+                            <span>0803 749 9726</span>
                         </li>
                         <li class="flex items-center gap-2.5">
                             <i data-lucide="mail" class="w-4 h-4 text-amber-400 shrink-0"></i>
@@ -875,23 +875,6 @@
                     <span>Send Order List via Email</span>
                 </button>
             </div>
-        </div>
-    </div>
-
-    <!-- WhatsApp destination chooser -->
-    <div id="whatsapp-chooser" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
-        <button type="button" onclick="closeWhatsAppChooser()" class="absolute inset-0 bg-black/60" aria-label="Close WhatsApp number chooser"></button>
-        <div class="relative z-10 bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6">
-            <div class="flex items-center justify-between mb-2">
-                <h3 class="text-lg font-extrabold text-stone-900">Choose WhatsApp Number</h3>
-                <button type="button" onclick="closeWhatsAppChooser()" class="p-2 rounded-lg text-stone-500 hover:bg-stone-100" aria-label="Close">✕</button>
-            </div>
-            <p class="text-sm text-stone-500 mb-5">Which UCCHIEL number would you like to send this order to?</p>
-            <div class="space-y-3">
-                <button type="button" onclick="sendPendingWhatsApp(0)" class="w-full bg-palm-green hover:bg-green-900 text-white font-bold py-3.5 px-4 rounded-xl">First number · +234 803 749 9276</button>
-                <button type="button" onclick="sendPendingWhatsApp(1)" class="w-full bg-palm-green hover:bg-green-900 text-white font-bold py-3.5 px-4 rounded-xl">Second number · +234 816 710 2566</button>
-            </div>
-            <p class="text-xs text-stone-400 mt-4">WhatsApp will open with your order message ready to send.</p>
         </div>
     </div>
 
@@ -1027,8 +1010,7 @@
         }
 
         const ORDER_EMAIL = "chukwulofavour@gmail.com";
-        const WHATSAPP_NUMBERS = ["2348037499276", "2348167102566"];
-        const PRIMARY_WHATSAPP = WHATSAPP_NUMBERS[0];
+        const WHATSAPP_NUMBER = "2348037499726";
 
         function escapeHtml(value) {
             return String(value).replace(/[&<>"]/g, function(char) {
@@ -1049,30 +1031,10 @@
             return ["Hello UCCHIEL GENERAL MERCHANDISE,","","I would like to place an order for:"].concat(lines).concat(["","Total items/containers: " + total,"","Please confirm availability, price and delivery details.","","Thank you."]).join("\n");
         }
 
-        let pendingWhatsAppMessage = "";
-
         function openWhatsApp(message) {
             if (!message) return;
-            pendingWhatsAppMessage = message;
-            const chooser = document.getElementById("whatsapp-chooser");
-            chooser.classList.remove("hidden");
-            chooser.classList.add("flex");
-        }
-
-        function closeWhatsAppChooser() {
-            const chooser = document.getElementById("whatsapp-chooser");
-            chooser.classList.add("hidden");
-            chooser.classList.remove("flex");
-        }
-
-        function sendPendingWhatsApp(numberIndex) {
-            if (!pendingWhatsAppMessage || !WHATSAPP_NUMBERS[numberIndex]) return;
-            const phone = WHATSAPP_NUMBERS[numberIndex];
-            const message = pendingWhatsAppMessage;
-            closeWhatsAppChooser();
-            pendingWhatsAppMessage = "";
-            const whatsappUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
-            // Navigate in the current tab so Android can hand the link to the installed WhatsApp app.
+            const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+            // Open the single confirmed business WhatsApp contact.
             window.location.href = whatsappUrl;
         }
 
