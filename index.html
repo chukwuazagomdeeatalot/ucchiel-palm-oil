@@ -141,9 +141,9 @@
                             <span>Explore Gallons &amp; Order</span>
                             <i data-lucide="arrow-right" class="w-5 h-5"></i>
                         </a>
-                        <a href="tel:08037499726" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-stone-50 text-stone-800 border-2 border-stone-200 font-bold px-7 py-3.5 rounded-2xl transition-all">
+                        <a href="tel:+2348037499276" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-stone-50 text-stone-800 border-2 border-stone-200 font-bold px-7 py-3.5 rounded-2xl transition-all">
                             <i data-lucide="phone-call" class="w-5 h-5 text-palm-green"></i>
-                            <span>08037499726</span>
+                            <span>+234 803 749 9276</span>
                         </a>
                     </div>
 
@@ -996,5 +996,111 @@
                 return;
             }
 
-            container.innerHTML = orderCart.map((item, idx) => `
-                <div class="flex items-center justify-between bg-stone-50 p-4 rounded-2xl border border-stone-200">
+
+            container.innerHTML = orderCart.map(function(item, idx) {
+                return '<div class="flex items-center justify-between bg-stone-50 p-4 rounded-2xl border border-stone-200 gap-3">' +
+                    '<div class="min-w-0"><p class="font-bold text-stone-900 text-sm">' + escapeHtml(item.name) + '</p>' +
+                    '<p class="text-xs text-stone-500">' + escapeHtml(item.subtitle || "") + '</p>' +
+                    '<p class="text-xs font-semibold text-red-700 mt-1">Quantity: ' + item.qty + '</p></div>' +
+                    '<div class="flex items-center gap-2 shrink-0">' +
+                    '<button type="button" onclick="updateItemQty(' + idx + ', -1)" class="w-8 h-8 rounded-lg border border-stone-300 font-bold">−</button>' +
+                    '<span class="font-bold text-sm">' + item.qty + '</span>' +
+                    '<button type="button" onclick="updateItemQty(' + idx + ', 1)" class="w-8 h-8 rounded-lg border border-stone-300 font-bold">+</button></div></div>';
+            }).join("");
+        }
+
+        const ORDER_EMAIL = "chukwulofavour@gmail.com";
+        const WHATSAPP_NUMBERS = ["2348037499276", "2348167102566"];
+        const PRIMARY_WHATSAPP = WHATSAPP_NUMBERS[0];
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"]/g, function(char) {
+                return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[char];
+            });
+        }
+
+        function toggleCart(forceOpen) {
+            const drawer = document.getElementById("cart-drawer");
+            if (typeof forceOpen === "boolean") drawer.classList.toggle("hidden", !forceOpen);
+            else drawer.classList.toggle("hidden");
+        }
+
+        function buildCartMessage() {
+            if (!orderCart.length) { showToast("Your order list is empty. Please add a product first."); return ""; }
+            const lines = orderCart.map(function(item) { return "• " + item.name + " — Quantity: " + item.qty; });
+            const total = orderCart.reduce(function(sum, item) { return sum + item.qty; }, 0);
+            return ["Hello UCCHIEL GENERAL MERCHANDISE,","","I would like to place an order for:"].concat(lines).concat(["","Total items/containers: " + total,"","Please confirm availability, price and delivery details.","","Thank you."]).join("\n");
+        }
+
+        function openWhatsApp(message, phone) {
+            if (!message) return;
+            window.open("https://wa.me/" + (phone || PRIMARY_WHATSAPP) + "?text=" + encodeURIComponent(message), "_blank", "noopener");
+        }
+
+        function openEmail(message, subject) {
+            if (!message) return;
+            window.location.href = "mailto:" + ORDER_EMAIL + "?subject=" + encodeURIComponent(subject || "Palm Oil Order - UCCHIEL GENERAL MERCHANDISE") + "&body=" + encodeURIComponent(message);
+        }
+
+        function checkoutWhatsApp() { const message = buildCartMessage(); if (message) openWhatsApp(message); }
+        function checkoutEmail() { const message = buildCartMessage(); if (message) openEmail(message); }
+
+        function readDirectOrderForm() {
+            const name = document.getElementById("customer-name").value.trim();
+            const phone = document.getElementById("customer-phone").value.trim();
+            const size = document.getElementById("gallon-size").value;
+            const quantity = document.getElementById("quantity").value;
+            const address = document.getElementById("delivery-address").value.trim();
+            if (!name || !phone || !quantity || Number(quantity) < 1) {
+                showToast("Please enter your name, phone number and a valid quantity."); return "";
+            }
+            return ["Hello UCCHIEL GENERAL MERCHANDISE,","","I would like to place an order:","Customer name: " + name,"Customer phone: " + phone,"Product / size: " + size,"Quantity: " + quantity,"Delivery location / notes: " + (address || "Not provided"),"","Please confirm the total price, availability and delivery arrangements.","","Thank you."].join("\n");
+        }
+
+        function handleFormSubmit(event) { event.preventDefault(); const message = readDirectOrderForm(); if (message) openEmail(message); }
+        function sendViaWhatsApp() { const message = readDirectOrderForm(); if (message) openWhatsApp(message); }
+
+        const originalAddToOrder = addToOrder;
+        addToOrder = function(name, subtitle) { originalAddToOrder(name, subtitle); toggleCart(true); };
+
+        function openPhotoManager() { document.getElementById("photo-modal").classList.remove("hidden"); }
+        function closePhotoManager() { document.getElementById("photo-modal").classList.add("hidden"); }
+
+        function previewCustomImage(event, targetIds, label) {
+            const file = event.target.files && event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function() {
+                targetIds.forEach(function(id) {
+                    const target = document.getElementById(id); if (!target) return;
+                    target.innerHTML = ""; const img = document.createElement("img");
+                    img.src = reader.result; img.alt = label; img.className = "w-full h-full object-contain rounded-xl";
+                    target.appendChild(img);
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function previewGalleryBatch(event) {
+            const files = Array.from(event.target.files || []).slice(0, 3);
+            const slots = ["gallery-img-1", "gallery-img-2", "gallery-img-3"];
+            files.forEach(function(file, index) {
+                const target = document.getElementById(slots[index]); if (!target) return;
+                const reader = new FileReader();
+                reader.onload = function() {
+                    target.innerHTML = ""; const img = document.createElement("img");
+                    img.src = reader.result; img.alt = "Palm oil production photo";
+                    img.className = "w-full h-full object-cover rounded-xl"; target.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function downloadWebsiteFile() {
+            const blob = new Blob([document.documentElement.outerHTML], {type:"text/html;charset=utf-8"});
+            const url = URL.createObjectURL(blob); const link = document.createElement("a");
+            link.href = url; link.download = "index.html"; document.body.appendChild(link); link.click();
+            link.remove(); URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
